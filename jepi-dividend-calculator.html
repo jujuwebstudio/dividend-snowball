@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEPI Dividend Calculator & Monthly DRIP Simulator (2026)</title>
+    <meta name="description" content="Free JEPI Dividend Calculator. Calculate monthly passive income, DRIP compounding, and required shares for JPMorgan Equity Premium Income ETF (JEPI).">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <a href="index.html" class="flex items-center space-x-2">
+                <span class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg text-lg">$</span>
+                <span class="font-bold text-xl tracking-tight text-slate-900">DividendSnowball<span class="text-emerald-600">.io</span></span>
+            </a>
+            <nav class="flex flex-wrap items-center gap-4 md:gap-6 text-sm font-medium text-slate-600">
+                <a href="index.html" class="hover:text-emerald-600">Home</a>
+                <a href="schd-dividend-calculator.html" class="hover:text-emerald-600">SCHD Calculator</a>
+                <a href="jepi-dividend-calculator.html" class="text-emerald-600 font-bold">JEPI Calculator</a>
+                <a href="voo-dividend-calculator.html" class="hover:text-emerald-600">VOO Calculator</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 pt-6">
+        <div class="w-full h-24 bg-slate-200/60 border border-dashed border-slate-300 rounded-lg flex items-center justify-center text-xs text-slate-400">
+            Advertisement Space (728x90 Leaderboard)
+        </div>
+    </div>
+
+    <main id="calculator" class="max-w-6xl mx-auto px-4 py-8">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">
+                JEPI Monthly Dividend & DRIP Calculator
+            </h1>
+            <p class="text-slate-600 text-base md:text-lg">
+                Simulate high-yield monthly distributions and DRIP compounding for JPMorgan Equity Premium Income ETF (JEPI).
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+            <span class="text-sm font-medium text-slate-500 mr-1">Quick Presets:</span>
+            <button onclick="applyPreset(3.5, 10.5, 4.0, 28)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-full hover:border-emerald-600 hover:text-emerald-600 transition shadow-sm">
+                SCHD (~3.5% Yield)
+            </button>
+            <button onclick="applyPreset(7.5, 2.0, 2.0, 58)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-full hover:border-emerald-600 hover:text-emerald-600 transition shadow-sm">
+                JEPI (~7.5% Yield)
+            </button>
+            <button onclick="applyPreset(1.3, 6.0, 8.0, 540)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-full hover:border-emerald-600 hover:text-emerald-600 transition shadow-sm">
+                VOO (~1.3% Yield)
+            </button>
+            <button onclick="applyPreset(5.5, 3.5, 2.5, 58)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-full hover:border-emerald-600 hover:text-emerald-600 transition shadow-sm">
+                O - Realty Income (~5.5%)
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-lg font-bold text-slate-900 border-b pb-3">Investment Parameters</h2>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Starting Investment ($)</label>
+                    <input type="number" id="initialAmount" value="10000" min="0" step="500" oninput="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Monthly Contribution ($)</label>
+                    <input type="number" id="monthlyContribution" value="500" min="0" step="50" oninput="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Annual Dividend Yield (%)</label>
+                    <input type="number" id="dividendYield" value="7.5" min="0" max="50" step="0.1" oninput="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Annual Dividend Growth Rate (%)</label>
+                    <input type="number" id="dividendGrowth" value="2.0" min="0" max="30" step="0.5" oninput="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Expected Share Price Growth (%)</label>
+                    <input type="number" id="priceGrowth" value="2.0" min="-10" max="30" step="0.5" oninput="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Dividend Tax / Withholding (%)</label>
+                    <select id="taxRate" onchange="calculateDRIP()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none bg-white text-sm">
+                        <option value="0">0% (Roth IRA / Tax-Free)</option>
+                        <option value="15" selected>15% (US Qualified / Treaty)</option>
+                        <option value="20">20% (US High Income Bracket)</option>
+                        <option value="30">30% (Non-US Resident Standard)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Investment Horizon (Years): <span id="yearsLabel" class="font-bold text-emerald-600">20</span></label>
+                    <input type="range" id="years" value="20" min="1" max="40" oninput="document.getElementById('yearsLabel').innerText = this.value; calculateDRIP()" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <div class="pt-2 space-y-2 border-t border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-slate-700">Reinvest Dividends (DRIP)?</span>
+                        <input type="checkbox" id="dripEnabled" checked onchange="calculateDRIP()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-slate-700">Adjust for Inflation?</span>
+                        <input type="checkbox" id="inflationEnabled" onchange="toggleInflation()" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                    </div>
+                    <div id="inflationBox" class="hidden pt-1">
+                        <label class="block text-xs text-slate-500 mb-1">Annual Inflation Rate (%)</label>
+                        <input type="number" id="inflationRate" value="2.5" min="0" max="15" step="0.1" oninput="calculateDRIP()" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ending Portfolio Value</p>
+                        <p id="finalBalance" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">$0</p>
+                        <p id="totalInvestedText" class="text-xs text-slate-500 mt-1">Total Principal: $0</p>
+                    </div>
+                    <div class="bg-emerald-50 p-5 rounded-2xl shadow-sm border border-emerald-200">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Net Annual Dividend</p>
+                        <p id="finalAnnualDiv" class="text-2xl md:text-3xl font-extrabold text-emerald-700 mt-1">$0</p>
+                        <p id="finalMonthlyDiv" class="text-xs text-emerald-600 mt-1">~$0 / month after tax</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Net Yield on Cost</p>
+                        <p id="yieldOnCost" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">0%</p>
+                        <p class="text-xs text-slate-500 mt-1">After-tax return on cash</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-base font-bold text-slate-900 mb-4">Portfolio Growth Breakdown</h3>
+                    <div class="relative h-72 w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900">Year-by-Year Snowball Schedule</h3>
+                    </div>
+                    <div class="overflow-x-auto max-h-72">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                                <tr>
+                                    <th class="px-4 py-3">Year</th>
+                                    <th class="px-4 py-3">Total Principal</th>
+                                    <th class="px-4 py-3">Net Annual Div</th>
+                                    <th class="px-4 py-3">Cumulative Net Div</th>
+                                    <th class="px-4 py-3">Ending Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-10 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Reverse Goal Planner</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-slate-900 mt-2">How Many Shares of JEPI Do You Need for Monthly Income?</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setGoal(500)" class="px-3 py-1 text-xs font-semibold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition">$500/mo</button>
+                    <button onclick="setGoal(1000)" class="px-3 py-1 text-xs font-semibold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition">$1,000/mo</button>
+                    <button onclick="setGoal(2500)" class="px-3 py-1 text-xs font-semibold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition">$2,500/mo</button>
+                    <button onclick="setGoal(5000)" class="px-3 py-1 text-xs font-semibold bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 rounded-lg transition">$5,000/mo</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-5 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Target Monthly Passive Income (After Tax, $)</label>
+                        <input type="number" id="targetMonthly" value="1000" min="10" step="100" oninput="calculateReverseGoal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Current ETF Share Price ($)</label>
+                        <input type="number" id="sharePrice" value="58" min="1" step="1" oninput="calculateReverseGoal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <p class="text-xs font-semibold uppercase text-slate-500">Required Portfolio Capital</p>
+                        <p id="reqCapital" class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-1">Based on current yield & tax rate</p>
+                    </div>
+                    <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-200">
+                        <p class="text-xs font-semibold uppercase text-emerald-700">Required ETF Shares</p>
+                        <p id="reqShares" class="text-2xl md:text-3xl font-extrabold text-emerald-700 mt-1">0 Shares</p>
+                        <p id="reqAnnualGross" class="text-xs text-emerald-600 mt-1">Gross annual div: $0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-10 bg-slate-900 text-white p-6 md:p-8 rounded-2xl shadow-sm">
+            <h2 class="text-xl font-bold mb-2">Explore Dedicated ETF Dividend Calculators</h2>
+            <p class="text-slate-400 text-sm mb-5">Compare specialized dividend snowball projections tailored to popular U.S. income and growth ETFs:</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="schd-dividend-calculator.html" class="block p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                    <span class="text-xs font-bold text-emerald-400 uppercase">Dividend Growth</span>
+                    <h3 class="font-bold text-lg mt-1">SCHD Dividend Calculator</h3>
+                    <p class="text-xs text-slate-400 mt-1">Schwab U.S. Dividend Equity ETF (~3.5% yield, ~10.5% div growth)</p>
+                </a>
+                <a href="jepi-dividend-calculator.html" class="block p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                    <span class="text-xs font-bold text-emerald-400 uppercase">High Monthly Income</span>
+                    <h3 class="font-bold text-lg mt-1">JEPI Dividend Calculator</h3>
+                    <p class="text-xs text-slate-400 mt-1">JPMorgan Equity Premium Income ETF (~7.5% monthly yield)</p>
+                </a>
+                <a href="voo-dividend-calculator.html" class="block p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                    <span class="text-xs font-bold text-emerald-400 uppercase">S&P 500 Core</span>
+                    <h3 class="font-bold text-lg mt-1">VOO Dividend Calculator</h3>
+                    <p class="text-xs text-slate-400 mt-1">Vanguard S&P 500 ETF (~1.3% yield, ~8.0% price appreciation)</p>
+                </a>
+            </div>
+        </section>
+
+        <div class="my-10 w-full h-28 bg-slate-200/60 border border-dashed border-slate-300 rounded-lg flex items-center justify-center text-xs text-slate-400">
+            Advertisement Space (Responsive Display Ad)
+        </div>
+
+        <section id="how-it-works" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6 text-slate-700 leading-relaxed">
+            
+            <h2 class="text-2xl font-bold text-slate-900">How JEPI Generates High Monthly Dividends</h2>
+            <p><strong>JEPI (JPMorgan Equity Premium Income ETF)</strong> combines low-volatility S&P 500 stocks with out-of-the-money S&P 500 Index call options (via Equity-Linked Notes) to generate substantial monthly distributable income.</p>
+            <h3 class="text-xl font-bold text-slate-900">Important Considerations When Modeling JEPI</h3>
+            <ul class="list-disc pl-6 space-y-2">
+                <li><strong>Variable Monthly Yield:</strong> Because option premiums rise and fall with market volatility (VIX), JEPI's monthly payout fluctuates rather than growing linearly like traditional dividend stocks.</li>
+                <li><strong>Tax Treatment:</strong> A large portion of JEPI's distributions is taxed as <strong>ordinary income</strong> rather than qualified dividends, making tax-advantaged accounts (like a Roth IRA) popular for holding JEPI.</li>
+                <li><strong>Capped Upside:</strong> Covered call strategies trade away some bull-market share price appreciation in exchange for immediate cash yield.</li>
+            </ul>
+            <div class="pt-4 border-t border-slate-200 space-y-4">
+                <h2 class="text-2xl font-bold text-slate-900">JEPI Calculator FAQ</h2>
+                <div>
+                    <h4 class="font-bold text-slate-900">How much JEPI do I need for $1,000 a month?</h4>
+                    <p class="text-sm mt-1">At an average 7.5% annual yield (before taxes), you need approximately $160,000 invested in JEPI (about 2,759 shares at $58/share) to generate $1,000 per month.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900">Should I reinvest JEPI dividends (DRIP)?</h4>
+                    <p class="text-sm mt-1">Reinvesting JEPI's high monthly payouts rapidly increases your share count, though retirees often use JEPI to fund living expenses directly.</p>
+                </div>
+            </div>
+        
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-sm space-y-4 md:space-y-0">
+            <p>© 2026 DividendSnowball.io. For informational and educational purposes only. Not financial advice.</p>
+            <div class="flex space-x-6">
+                <a href="privacy.html" class="hover:text-white">Privacy Policy</a>
+                <a href="terms.html" class="hover:text-white">Terms of Service</a>
+                <a href="contact.html" class="hover:text-white">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let chartInstance = null;
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+        }
+
+        function toggleInflation() {
+            const box = document.getElementById('inflationBox');
+            box.classList.toggle('hidden', !document.getElementById('inflationEnabled').checked);
+            calculateDRIP();
+        }
+
+        function applyPreset(yieldVal, divGrowth, priceGrowth, sharePrice) {
+            document.getElementById('dividendYield').value = yieldVal;
+            document.getElementById('dividendGrowth').value = divGrowth;
+            document.getElementById('priceGrowth').value = priceGrowth;
+            if (sharePrice) document.getElementById('sharePrice').value = sharePrice;
+            calculateDRIP();
+        }
+
+        function setGoal(amount) {
+            document.getElementById('targetMonthly').value = amount;
+            calculateReverseGoal();
+        }
+
+        function calculateReverseGoal() {
+            const targetMonthly = parseFloat(document.getElementById('targetMonthly').value) || 0;
+            const grossYield = (parseFloat(document.getElementById('dividendYield').value) || 0) / 100;
+            const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+            const sharePrice = parseFloat(document.getElementById('sharePrice').value) || 1;
+
+            const netYield = grossYield * (1 - taxRate);
+            const targetNetAnnual = targetMonthly * 12;
+
+            if (netYield > 0) {
+                const reqCap = targetNetAnnual / netYield;
+                const reqShares = Math.ceil(reqCap / sharePrice);
+                const grossAnnual = reqCap * grossYield;
+
+                document.getElementById('reqCapital').innerText = formatCurrency(reqCap);
+                document.getElementById('reqShares').innerText = reqShares.toLocaleString() + ' Shares';
+                document.getElementById('reqAnnualGross').innerText = 'Gross annual div: ' + formatCurrency(grossAnnual);
+            } else {
+                document.getElementById('reqCapital').innerText = '$0';
+                document.getElementById('reqShares').innerText = '0 Shares';
+                document.getElementById('reqAnnualGross').innerText = 'Gross annual div: $0';
+            }
+        }
+
+        function calculateDRIP() {
+            const initial = parseFloat(document.getElementById('initialAmount').value) || 0;
+            const monthly = parseFloat(document.getElementById('monthlyContribution').value) || 0;
+            let currentYield = (parseFloat(document.getElementById('dividendYield').value) || 0) / 100;
+            const divGrowth = (parseFloat(document.getElementById('dividendGrowth').value) || 0) / 100;
+            const priceGrowth = (parseFloat(document.getElementById('priceGrowth').value) || 0) / 100;
+            const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+            const years = parseInt(document.getElementById('years').value) || 20;
+            const drip = document.getElementById('dripEnabled').checked;
+            const adjInflation = document.getElementById('inflationEnabled').checked;
+            const inflationRate = (parseFloat(document.getElementById('inflationRate').value) || 0) / 100;
+
+            let balance = initial;
+            let totalPrincipal = initial;
+            let cumulativeNetDividends = 0;
+
+            const labels = [];
+            const principalData = [];
+            const growthData = [];
+            let tableHTML = '';
+
+            for (let y = 1; y <= years; y++) {
+                let annualNetDividend = 0;
+
+                for (let m = 1; m <= 12; m++) {
+                    balance += monthly;
+                    totalPrincipal += monthly;
+                    balance *= (1 + priceGrowth / 12);
+
+                    let monthlyGrossDiv = balance * (currentYield / 12);
+                    let monthlyNetDiv = monthlyGrossDiv * (1 - taxRate);
+                    annualNetDividend += monthlyNetDiv;
+                    cumulativeNetDividends += monthlyNetDiv;
+
+                    if (drip) {
+                        balance += monthlyNetDiv;
+                    }
+                }
+
+                if (priceGrowth > -0.99) {
+                    currentYield = currentYield * ((1 + divGrowth) / (1 + priceGrowth));
+                }
+
+                const discountFactor = adjInflation ? Math.pow(1 + inflationRate, y) : 1;
+                const displayBalance = balance / discountFactor;
+                const displayPrincipal = totalPrincipal / discountFactor;
+                const displayAnnualDiv = annualNetDividend / discountFactor;
+                const displayCumDiv = cumulativeNetDividends / discountFactor;
+
+                labels.push('Year ' + y);
+                principalData.push(Math.round(displayPrincipal));
+                growthData.push(Math.round(Math.max(0, displayBalance - displayPrincipal)));
+
+                tableHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-2.5 font-medium text-slate-900">Year ${y}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${formatCurrency(displayPrincipal)}</td>
+                        <td class="px-4 py-2.5 font-semibold text-emerald-600">${formatCurrency(displayAnnualDiv)}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${formatCurrency(displayCumDiv)}</td>
+                        <td class="px-4 py-2.5 font-bold text-slate-900">${formatCurrency(displayBalance)}</td>
+                    </tr>
+                `;
+
+                if (y === years) {
+                    document.getElementById('finalBalance').innerText = formatCurrency(displayBalance);
+                    document.getElementById('totalInvestedText').innerText = 'Total Principal: ' + formatCurrency(displayPrincipal);
+                    document.getElementById('finalAnnualDiv').innerText = formatCurrency(displayAnnualDiv);
+                    document.getElementById('finalMonthlyDiv').innerText = '~' + formatCurrency(displayAnnualDiv / 12) + ' / month after tax';
+                    const yoc = displayPrincipal > 0 ? (displayAnnualDiv / displayPrincipal) * 100 : 0;
+                    document.getElementById('yieldOnCost').innerText = yoc.toFixed(2) + '%';
+                }
+            }
+
+            document.getElementById('scheduleBody').innerHTML = tableHTML;
+            updateChart(labels, principalData, growthData);
+            calculateReverseGoal();
+        }
+
+        function updateChart(labels, principalData, growthData) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Total Principal ($)', data: principalData, backgroundColor: '#94a3b8', borderRadius: 4 },
+                        { label: 'Compounded Growth & DRIP ($)', data: growthData, backgroundColor: '#059669', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: {
+                            stacked: true,
+                            ticks: { callback: function(value) { return '$' + value.toLocaleString(); } }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return context.dataset.label + ': $' + context.parsed.y.toLocaleString(); }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = calculateDRIP;
+    </script>
+</body>
+</html>
