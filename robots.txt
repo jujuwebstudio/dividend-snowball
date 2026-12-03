@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://etfdripcalc.com/sitemap.xml
